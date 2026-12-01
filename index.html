@@ -1,281 +1,183 @@
 <!DOCTYPE html>
-<html>
+<html lang="hi">
 <head>
-<base target="_top">
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MA Label Print Order</title>
+<meta name="theme-color" content="#1f6b3a">
 <style>
-  :root{--g:#1f6b3a;--g2:#e8f2ea;--bd:#dfe4de;--tx:#1d241f;--mu:#6b746d;--red:#b3261e}
-  *{box-sizing:border-box}
-  body{margin:0;font-family:Segoe UI,Roboto,Arial,sans-serif;color:var(--tx);background:#f6f7f5}
-  header{background:var(--g);color:#fff;padding:12px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
-  header h1{font-size:18px;margin:0;font-weight:600}
-  header .who{margin-left:auto;font-size:12px;opacity:.85}
-  .tabs{display:flex;gap:4px}
-  .tabs button{background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff;padding:6px 14px;border-radius:16px;cursor:pointer;font-size:13px}
-  .tabs button.on{background:#fff;color:var(--g)}
-  .bar{display:flex;gap:8px;flex-wrap:wrap;padding:12px 18px;background:#fff;border-bottom:1px solid var(--bd);position:sticky;top:52px;z-index:4}
-  .bar input,.bar select{padding:8px 10px;border:1px solid var(--bd);border-radius:8px;font-size:14px}
-  .bar input{flex:1;min-width:180px}
-  .seg{display:flex;border:1px solid var(--bd);border-radius:8px;overflow:hidden}
-  .seg button{border:0;background:#fff;padding:8px 12px;cursor:pointer;font-size:13px}
-  .seg button.on{background:var(--g2);color:var(--g);font-weight:600}
-  .btn{background:var(--g);color:#fff;border:0;border-radius:8px;padding:9px 16px;font-size:14px;cursor:pointer;font-weight:600}
-  .btn.ghost{background:#fff;color:var(--g);border:1px solid var(--g)}
-  .btn:disabled{opacity:.5;cursor:default}
-  main{padding:16px 18px 110px}
-  h2.grp{font-size:15px;margin:18px 0 8px;color:var(--g)}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
-  .card{background:#fff;border:1px solid var(--bd);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
-  .card.sel{border-color:var(--g);box-shadow:0 0 0 2px var(--g2)}
-  .thumb{height:140px;background:#fafbf9;display:flex;align-items:center;justify-content:center;cursor:zoom-in;border-bottom:1px solid var(--bd);position:relative}
-  .thumb img{max-width:100%;max-height:100%;object-fit:contain}
-  .thumb .pg{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;padding:2px 6px;border-radius:8px}
-  .noimg{color:var(--mu);font-size:12px}
-  .info{padding:10px 12px;flex:1}
-  .nm{font-weight:600;font-size:14px}
-  .meta{font-size:12px;color:var(--mu);margin-top:3px}
-  .tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:8px;background:var(--g2);color:var(--g);margin-right:4px}
-  .tag.cs{background:#fff3e0;color:#a15c00}
-  .qty{display:flex;gap:6px;align-items:center;padding:0 12px 12px;flex-wrap:wrap}
-  .qty label{font-size:11px;color:var(--mu);display:flex;flex-direction:column;gap:2px}
-  .qty input{width:84px;padding:7px 8px;border:1px solid var(--bd);border-radius:8px;font-size:14px}
-  .cart{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--bd);padding:12px 18px;display:flex;align-items:center;gap:12px;z-index:6;box-shadow:0 -4px 14px rgba(0,0,0,.06)}
-  .cart .sum{font-size:14px}
-  .cart .sp{flex:1}
-  .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
-  .modal.on{display:flex}
-  .box{background:#fff;border-radius:14px;max-width:720px;width:100%;max-height:90vh;overflow:auto;padding:18px}
-  .box h3{margin:0 0 12px}
-  table{border-collapse:collapse;width:100%;font-size:13px}
-  th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--bd)}
-  th{background:#f3f5f2}
-  textarea{width:100%;min-height:60px;border:1px solid var(--bd);border-radius:8px;padding:8px;font:inherit;margin-top:10px}
-  .row{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
-  .lb{max-width:95vw;max-height:92vh;background:#fff;border-radius:10px;padding:10px;overflow:auto;text-align:center}
-  .lb img{max-width:100%;display:block;margin:0 auto 10px}
-  .ok{background:var(--g2);border:1px solid #bcd8c3;border-radius:10px;padding:14px;margin-bottom:10px}
-  .wa{display:inline-block;background:#25D366;color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:700;font-size:16px}
-  .ord{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:12px 14px;margin-bottom:10px}
-  .ord .hd{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-  .ord .hd b{font-size:15px}
-  .ord select{padding:5px 8px;border-radius:8px;border:1px solid var(--bd)}
-  .st-Sent{color:#1a56b0}.st-Printing{color:#a15c00}.st-Printed{color:var(--g)}.st-Delivered{color:#555}.st-Cancelled{color:var(--red)}
-  .muted{color:var(--mu);font-size:13px}
-  .err{color:var(--red);padding:10px 0}
-  .spin{padding:40px;text-align:center;color:var(--mu)}
+:root{--g:#1f6b3a;--g2:#e8f2ea;--bd:#dfe4de;--tx:#1d241f;--mu:#6b746d;--red:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;color:var(--tx);background:#f6f7f5}
+header{background:var(--g);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+header h1{font-size:17px;margin:0;font-weight:700;flex:1;min-width:180px}
+header input{padding:7px 9px;border-radius:8px;border:0;font-size:15px;width:160px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px;background:#fff;border-bottom:1px solid var(--bd)}
+.bar input,.bar select{padding:9px 10px;border:1px solid var(--bd);border-radius:8px;font-size:15px;background:#fff}
+.bar input{flex:1;min-width:160px}
+.seg{display:flex;border:1px solid var(--bd);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:9px 12px;cursor:pointer;font-size:14px}
+.seg button.on{background:var(--g2);color:var(--g);font-weight:700}
+.btn{background:var(--g);color:#fff;border:0;border-radius:8px;padding:11px 16px;font-size:15px;cursor:pointer;font-weight:700}
+.btn.ghost{background:#fff;color:var(--g);border:1px solid var(--g)}
+.btn:disabled{opacity:.45}
+main{padding:10px 14px 110px}
+h2.grp{font-size:15px;margin:16px 0 8px;color:var(--g)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.card{background:#fff;border:1px solid var(--bd);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.card.sel{border-color:var(--g);box-shadow:0 0 0 2px var(--g2)}
+.thumb{height:120px;background:#fafbf9;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--bd);position:relative;cursor:zoom-in}
+.thumb img{max-width:100%;max-height:100%;object-fit:contain}
+.pg{position:absolute;right:5px;bottom:5px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;padding:2px 6px;border-radius:8px}
+.info{padding:8px 10px;flex:1}
+.nm{font-weight:700;font-size:14px}
+.meta{font-size:12px;color:var(--mu);margin-top:3px}
+.tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:8px;background:var(--g2);color:var(--g);margin-right:4px}
+.tag.cs{background:#fff3e0;color:#a15c00}
+.qty{display:flex;gap:6px;padding:0 10px 10px}
+.qty label{font-size:11px;color:var(--mu);display:flex;flex-direction:column;gap:2px;flex:1}
+.qty input{width:100%;padding:8px;border:1px solid var(--bd);border-radius:8px;font-size:16px}
+.cart{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--bd);padding:10px 14px;display:flex;align-items:center;gap:10px;z-index:6;box-shadow:0 -4px 14px rgba(0,0,0,.06)}
+.cart .sum{font-size:14px;flex:1}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:20;padding:12px}
+.modal.on{display:flex}
+.box{background:#fff;border-radius:14px;max-width:680px;width:100%;max-height:92vh;overflow:auto;padding:16px}
+.box h3{margin:0 0 10px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--bd)}
+th{background:#f3f5f2}
+textarea{width:100%;min-height:60px;border:1px solid var(--bd);border-radius:8px;padding:8px;font:inherit;font-size:15px;margin-top:10px}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
+.lb{max-width:96vw;max-height:94vh;background:#fff;border-radius:10px;padding:10px;overflow:auto;text-align:center}
+.lb img{max-width:100%;display:block;margin:0 auto 10px}
+.wa{display:inline-block;background:#25D366;color:#fff;text-decoration:none;padding:13px 22px;border-radius:10px;font-weight:700;font-size:16px}
+.err{color:var(--red);padding:8px 0}
+.muted{color:var(--mu);font-size:13px}
+.empty{padding:40px;text-align:center;color:var(--mu)}
 </style>
 </head>
 <body>
 <header>
   <h1>MA Products – Label Print Order</h1>
-  <div class="tabs">
-    <button id="tNew" class="on" onclick="showTab('new')">Naya Order</button>
-    <button id="tHist" onclick="showTab('hist')">Order History</button>
-  </div>
-  <div class="who">Aapka naam: <input id="who" placeholder="Naam likhiye" style="padding:5px 8px;border-radius:6px;border:0;width:150px" onchange="saveName()"></div>
+  <input id="who" placeholder="Aapka naam" autocomplete="name">
 </header>
-
-<div id="pNew">
-  <div class="bar">
-    <input id="q" placeholder="Search: castor, 100ml, zeytin…" oninput="render()">
-    <select id="fItem" onchange="render()"><option value="">Saare items</option></select>
-    <div class="seg" id="fType">
-      <button class="on" data-v="">Sab</button><button data-v="Label">Labels</button><button data-v="Carton Sticker">Carton Sticker</button>
-    </div>
-    <button class="btn ghost" onclick="load(true)" title="Drive se nayi files laayein">↻ Refresh</button>
-    <span id="upd" class="muted" style="align-self:center"></span>
-  </div>
-  <main id="list"><div class="spin">Files load ho rahi hain…</div></main>
-  <div class="cart">
-    <div class="sum" id="sum">Koi item nahi chuna</div>
-    <div class="sp"></div>
-    <button class="btn ghost" onclick="clearCart()">Clear</button>
-    <button class="btn" id="goBtn" onclick="review()" disabled>Review &amp; Send</button>
-  </div>
+<div class="bar">
+  <input id="q" type="search" placeholder="Search: castor, 100ml, zeytin…">
+  <select id="fItem"></select>
+  <div class="seg" id="fType"><button class="on" data-v="">Sab</button><button data-v="L">Labels</button><button data-v="C">Carton Sticker</button></div>
 </div>
-
-<div id="pHist" style="display:none"><main id="hist"></main></div>
-
-<div class="modal" id="mReview"><div class="box" id="reviewBox"></div></div>
-<div class="modal" id="mImg" onclick="this.classList.remove('on')"><div class="lb" id="imgBox"></div></div>
-
+<main id="list"></main>
+<div class="cart">
+  <div class="sum" id="sum">Koi item nahi chuna</div>
+  <button class="btn ghost" id="clr">Clear</button>
+  <button class="btn" id="go" disabled>Review &amp; Send</button>
+</div>
+<div class="modal" id="mRev"><div class="box" id="rev"></div></div>
+<div class="modal" id="mImg"><div class="lb" id="imgBox"></div></div>
 <script>
-const STATUSES = <?!= statuses ?>;
-const PIN_REQUIRED = <?!= pinRequired ?>;
-let ITEMS = [], CART = {}, TYPE = '', PRINTER_SET = false, PIN = '';
-function store(k,v){try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v);}catch(e){return '';}}
-document.getElementById('who').value=store('ma_name');
-function saveName(){store('ma_name',document.getElementById('who').value.trim());}
-if(PIN_REQUIRED){PIN=store('ma_pin')||prompt('PIN daaliye')||'';store('ma_pin',PIN);}
-
-function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function thumb(id,w){return 'https://drive.google.com/thumbnail?id='+id+'&sz=w'+(w||400);}
-
-document.querySelectorAll('#fType button').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('#fType button').forEach(x=>x.classList.remove('on'));
-  b.classList.add('on'); TYPE=b.dataset.v; render();
-});
-
-function applyCatalog(d){
-  ITEMS=d.items; PRINTER_SET=d.printerSet;
-  const items=[...new Set(ITEMS.map(i=>i.item))].sort();
-  const sel=document.getElementById('fItem'), cur=sel.value;
-  sel.innerHTML='<option value="">Saare items ('+ITEMS.length+' files)</option>'+items.map(i=>'<option'+(i===cur?' selected':'')+'>'+esc(i)+'</option>').join('');
-  Object.keys(CART).forEach(id=>{if(!byId(id)) delete CART[id];});
-  render(); updateSum();
-  const u=new Date(d.updated);
-  document.getElementById('upd').textContent='Files updated: '+u.toLocaleDateString('en-IN',{day:'2-digit',month:'short'})+' '+u.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
-}
-// Phone mein IndexedDB mein save (badi photos ke liye localStorage chhota padta hai)
-function idb(){return new Promise((res,rej)=>{try{const r=indexedDB.open('ma_labels',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);}catch(e){rej(e);}});}
-function idbGet(k){return idb().then(db=>new Promise(res=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null);})).catch(()=>null);}
-function idbSet(k,v){return idb().then(db=>new Promise(res=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res(true);t.onerror=()=>res(false);})).catch(()=>false);}
-function saveCatalog(json){ idbSet('cat', json); }
-function loadErr(e){
-  if(/PIN/.test(e.message)) store('ma_pin','');
-  if(!ITEMS.length) document.getElementById('list').innerHTML='<div class="err">Error: '+esc(e.message)+' (page reload karein)</div>';
-}
-function fetchCatalog(){
-  google.script.run.withSuccessHandler(json=>{ saveCatalog(json); applyCatalog(JSON.parse(json)); })
-    .withFailureHandler(loadErr).getCatalog(PIN);
-}
-// Pehle phone mein save list turant dikhao, phir chupchap check karo ki naya update hai ya nahi
-function load(force){
-  if(force){
-    document.getElementById('upd').textContent='Drive se nayi files check ho rahi hain…';
-    google.script.run.withSuccessHandler(json=>{ saveCatalog(json); applyCatalog(JSON.parse(json)); })
-      .withFailureHandler(loadErr).refreshCatalog(PIN);
-    return;
-  }
-  idbGet('cat').then(s=>{
-    let cached=null;
-    try{ if(s) cached=JSON.parse(s); }catch(e){}
-    if(cached&&cached.items) applyCatalog(cached);
-    else document.getElementById('list').innerHTML='<div class="spin">Pehli baar files load ho rahi hain… (agli baar turant khulega)</div>';
-    google.script.run.withSuccessHandler(v=>{
-      if(!cached||!v||cached.version!==v) fetchCatalog();
-    }).withFailureHandler(loadErr).getVersion(PIN);
-  });
-}
-
+// ====== SETTINGS ======
+const PRINTER_WHATSAPP = '';   // Printer ka number, country code ke saath, bina + (jaise '919876543210'). Khaali = WhatsApp mein contact khud chunein
+// ======================
+const CAT=[{"id":"1PkQ3YFc-01x9rW5dK0hJecBAL_bZqL-g","n":"Alsi 50ml","i":"Alsi","t":"L","s":"50ml","p":33,"im":[["Alsi - Alsi 50ml.png","1xmE8A1k1YZAVdG0Qouz3VCGjNsl9AnJz"]]},{"id":"1I9VV3lwYPQ5o0CXDg3-WskGWMCLZVvOA","n":"Alsi 100ml","i":"Alsi","t":"L","s":"100ml","p":16,"im":[["Alsi - Alsi 100ml.png","1NiGLMba1CaG7W26LjC5koB6ibF-XJRRk"]]},{"id":"1Q8wSDMReosfql-ZxwQoKo1R5TPKgHGUs","n":"Alsi 50ml 168pc","i":"Alsi","t":"C","s":"50ml","p":0,"im":[["Alsi - Carton Sticker - Alsi 50ml 168pc.png","1Upw1CBithPuhTBzdPN4ZCK2inHph5mFj"]]},{"id":"1uiVTHQp4JVijMyyqaHP_5RoY08BG_m8_","n":"Alsi 100ml 72pc","i":"Alsi","t":"C","s":"100ml","p":0,"im":[["Alsi - Carton Sticker - Alsi 100ml 72pc.png","16i29xABMWtPrfceYDjp30d7IASOApJZY"]]},{"id":"1fgP9MKY1SkIRAZXIO89G1sAFKAiFLyLJ","n":"Amla 100ml","i":"Amla","t":"L","s":"100ml","p":16,"im":[["Amla - Amla 100ml.png","1MtuUSvYJAHq9EZjTH7QukxrTcnx1O3bq"]]},{"id":"1OH39U8V2TRLo-LfGZst4_mxDmYqZOZOT","n":"Amla 200ml","i":"Amla","t":"L","s":"200ml","p":12,"im":[["Amla - Amla 200ml.png","15RKSuIjK3AowRQd9kEVFEurmV4CEtW52"]]},{"id":"1kXSkgg_awbUPFGGnyCDXUKnnm3Eu2gs_","n":"Babuna 25ml","i":"Babuna","t":"L","s":"25ml","p":40,"im":[["Babuna - Babuna 25ml.png","1hpPQ0jXF_eh-raXOByrbZ8dZQBlfmXoQ"]]},{"id":"1l-hpslGyq8tCVkYVBxJvFuuybYURq0-U","n":"Babuna 50ml","i":"Babuna","t":"L","s":"50ml","p":33,"im":[["Babuna - Babuna 50ml.png","1FV-UV-YrK09iuoQAGXbFpRObVqMwsQM-"]]},{"id":"1px9xmXCTg_NELi-sgmUsKGpe4abZgMOL","n":"Badam 10ml","i":"Badam","t":"L","s":"10ml","p":0,"im":[["Badam - Badam 10ml.png","1Xy8Qv3F3HF0KqwYBGK6l-v-Xgmwd70r1"]]},{"id":"1wOlyIY5KG_3Kdz0-gfdRG87W6zyHBXig","n":"Badam 25ml","i":"Badam","t":"L","s":"25ml","p":40,"im":[["Badam - Badam 25ml.png","1r7j-nnqBmb8SABwcLzRUl-bKeTZuPhY-"]]},{"id":"1EKtXRehO025t8jxEL8JoJuOu3rO_DDPh","n":"Badam 50ml","i":"Badam","t":"L","s":"50ml","p":33,"im":[["Badam - Badam 50ml.png","1E6Z_-WIqGOIV_ukB0hzIzmCFQkmIlbfU"]]},{"id":"1RGk6MfJ8sV4dXkZJMZqzhZF_wMEH6ZHV","n":"Badam 100ml","i":"Badam","t":"L","s":"100ml","p":16,"im":[["Badam - Badam 100ml.png","1qeP9PLyP0MVKYiH7O9L8cjGBA4TB3Vz0"]]},{"id":"10LGTsI57KyIlZUOFmUXjXLlAavDzt_Jh","n":"Castor 25ml","i":"Castor","t":"L","s":"25ml","p":40,"im":[["Castor - Castor 25ml.png","1hl6WfaTTWnvcQpohf7cEvNV9cWl6mRX0"]]},{"id":"1gElpjBOkhEiiymFe-n2lkoH76I6EjdxI","n":"Castor 50ml","i":"Castor","t":"L","s":"50ml","p":33,"im":[["Castor - Castor 50ml.png","18-qXIoEXSKe_Dub9tf9azNWLHx06td6q"]]},{"id":"1UQdBCHKR3YCXHnIPZL5rQuciya-8QIhK","n":"Castor 100ml","i":"Castor","t":"L","s":"100ml","p":16,"im":[["Castor - Castor 100ml.png","1GH0i4hUevKGFCMAo9bORWv3Q4Tcn4mFE"]]},{"id":"1GhTikiuH5dtU6RaXzjXytUvYLVh4PraQ","n":"Castor 50ml 168pc","i":"Castor","t":"C","s":"50ml","p":0,"im":[["Castor - Carton Sticker - Castor 50ml 168pc.png","12_p4ABfbkX6XK8jlT4pudcmp-BXJHc9D"]]},{"id":"13qbGd_Jy5TlauIn304m-sRmNWc6rn7fY","n":"Castor 100ml 72pc","i":"Castor","t":"C","s":"100ml","p":0,"im":[["Castor - Carton Sticker - Castor 100ml 72pc.png","1k-QQvfh2kg2NI-5P9axgLzrJw3B4U9Cl"]]},{"id":"1j_FaTA_aC8xj2n58zGvXkCBqwynjmLJZ","n":"Chameli 25ml","i":"Chameli","t":"L","s":"25ml","p":40,"im":[["Chameli - Chameli 25ml.png","1OoixFpKfP2nEgJgjK24bnuRa_p-34Z42"]]},{"id":"1-jpf3SPeZbHrqsnxv_5VnolzzIt2zlDC","n":"Chameli 50ml","i":"Chameli","t":"L","s":"50ml","p":33,"im":[["Chameli - Chameli 50ml.png","1qvCsOSzDeV4YuY7NIgzuRv7443UmNhRF"]]},{"id":"10exhM3yyqfgC0XYauwLSsw5_zqWZBa3F","n":"Chameli 100ml","i":"Chameli","t":"L","s":"100ml","p":16,"im":[["Chameli - Chameli 100ml.png","1ThFGPch5mF0_fMohXOknwFO1DvZVoWVK"]]},{"id":"1naYYiZKWRVK5zQk8OZDkkCo4riCMp6wX","n":"Chameli 200ml","i":"Chameli","t":"L","s":"200ml","p":12,"im":[["Chameli - Chameli 200ml.png","1iGE-2YLiLh5rkJ-9aG8ZVM5_FDVzSXsj"]]},{"id":"1N6MCrDm2s0DFjIQWzk-qWEj4Gy-Av2Pz","n":"Clove 3ml","i":"Clove","t":"L","s":"3ml","p":0,"im":[["Clove - Clove 3ml.png","1O4pkzLf1HQI1j8r4cGHCL9LO1Mej7NYy"]]},{"id":"15j-ZLH1I_FVIPY9WC3L0Sm61iux5MU8H","n":"Clove 3ml 750pc","i":"Clove","t":"C","s":"3ml","p":0,"im":[["Clove - Carton Sticker - Clove 3ml 750pc.png","17fE_Zc1NACQCMaBHMABlSg4CYVrTtNv6"]]},{"id":"1UTD4qzA7LPW-yWHmC51IjecslUA7-5AR","n":"Coconut 100ml","i":"Coconut","t":"L","s":"100ml","p":16,"im":[["Coconut - Coconut 100ml.png","1yKZjkX1eooGFQHQgaGPQseS-9EAzDEzg"]]},{"id":"1PHEsMyr2CpM0yWCIkdBZFeUaH1UzH11_","n":"Kalonji 25ml","i":"Kalonji","t":"L","s":"25ml","p":40,"im":[["Kalonji - Kalonji 25ml.png","1jepjGE4Go-8ANrqhy_89n3v16thKapFQ"]]},{"id":"1HMDVyqavzVnWLqfmuRvd29BJJY3jGdUa","n":"Indiherbo Kalonji 50ml","i":"Kalonji","t":"L","s":"50ml","p":33,"im":[["Kalonji - Indiherbo Kalonji 50ml.png","1Jvg-PzogPOn1wjb6Kxe5FQ1kmGwIq1o9"]]},{"id":"1blJJfuNMHYcOKooUw1inm7kUZ46gSIwE","n":"Kalonji 50ml","i":"Kalonji","t":"L","s":"50ml","p":33,"im":[["Kalonji - Kalonji 50ml.png","1lLFwytuN-lwH1Eg9z_vBnRxy_B8MYpsd"]]},{"id":"1qW8b06NTeyINZd44lLfzlNiZJrvJuQDa","n":"Indiherbo Kalonji 100ml","i":"Kalonji","t":"L","s":"100ml","p":16,"im":[["Kalonji - Indiherbo Kalonji 100ml.png","1CyECPsYKAPi4RtmbP2OK7r35l-c7LUnh"]]},{"id":"1d2TQ4BTGBlko0yrwb88POCXIGqa7fm6_","n":"Kalonji 100ml","i":"Kalonji","t":"L","s":"100ml","p":16,"im":[["Kalonji - Kalonji 100ml.png","1fRCn3wGNFjavX3jj88N6RAps81mE_J44"]]},{"id":"1lHSIRkk7iRDAMcVL8i8ZJhiZOAY72Yu6","n":"Indiherbo Kalonji 200ml","i":"Kalonji","t":"L","s":"200ml","p":12,"im":[["Kalonji - Indiherbo Kalonji 200ml.png","1cKJi2vSjGLWsbjLKTNYKiVvNYFwt7YQ_"]]},{"id":"1nScvd05eUcPAATwqeTuaEK5DmEckph0z","n":"Kalonji 50ml 168pc","i":"Kalonji","t":"C","s":"50ml","p":0,"im":[["Kalonji - Carton Sticker - Kalonji 50ml 168pc.png","1UlOokduPJ-lRCeeOkeetAMtrQBmAE8Ec"]]},{"id":"1Ccv21KmJmGgpXSGQzY5nEm8I9JHbpYqt","n":"Kalonji 100ml 72pc","i":"Kalonji","t":"C","s":"100ml","p":0,"im":[["Kalonji - Carton Sticker - Kalonji 100ml 72pc.png","1IWxWSssUF5C2iItVVzT3Fv9im_GRcNwQ"]]},{"id":"1PHNBTwv4Oitib3G3B7JtxTmrMkEuJLWH","n":"Mahua 25ml","i":"Mahua","t":"L","s":"25ml","p":40,"im":[["Mahua - Mahua 25ml.png","1FmF76i0K2KHMNV5SsAbZpmdfz4DwcLyS"]]},{"id":"1ucjv7EU9KWHrd1pKWR2WK0bRcmxQjzM4","n":"Mahua 50ml","i":"Mahua","t":"L","s":"50ml","p":33,"im":[["Mahua - Mahua 50ml.png","1I90XZo3mwHIZ5oricxcaQqWi2vL0O7Lb"]]},{"id":"1MKTsFQTT7nXLUyhUv6VOtUT041kPlZH8","n":"Mahua 100ml","i":"Mahua","t":"L","s":"100ml","p":16,"im":[["Mahua - Mahua 100ml.png","1cJZtLKdA03mK77Q1-LNxTefg6EPGm6lC"]]},{"id":"1eE68oanYG5NRHUQOUVeJVAiCA9MFARnn","n":"Malkangni 25ml","i":"Malkangni","t":"L","s":"25ml","p":40,"im":[["Malkangni - Malkangni 25ml.png","1gi4CqshNjJ8iDpjwuQgBi8Sx9a3kpzte"]]},{"id":"1H56ATLMOimohz4AsZNRjnfdNKfSTAszU","n":"Malkangni 100ml","i":"Malkangni","t":"L","s":"100ml","p":16,"im":[["Malkangni - Malkangni 100ml.png","1u8445QIehI57cdxHXoelI_0e4PbyNC5H"]]},{"id":"1kFtNies1J9KavqopyT3RPHaZQnDx4M87","n":"Mustard 50ml","i":"Mustard","t":"L","s":"50ml","p":33,"im":[["Mustard - Mustard 50ml.png","1ag-U-9WJm_Wn919dUv8nqUAOzFpwUMl6"]]},{"id":"15hr1_jTAfdOMAHyW0smuZ_dHBiPGK4r2","n":"Neem 25ml","i":"Neem","t":"L","s":"25ml","p":40,"im":[["Neem - Neem 25ml.png","1hEAs0iKPLqoERF_IO0543FQuTz0LjVrj"]]},{"id":"1UfKNpcJUw0eo5GQflEXSHg0opCpiLkdV","n":"Neem 50ml","i":"Neem","t":"L","s":"50ml","p":33,"im":[["Neem - Neem 50ml.png","1tXYqt-C7JRF14jut-m1O5V5Sl8G0s55o"]]},{"id":"1x2-Rd8pZfAklhvQ0Z9nGTdgNE5uLZBLD","n":"Neem 100ml","i":"Neem","t":"L","s":"100ml","p":16,"im":[["Neem - Neem 100ml.png","1gLzRLor9rAuHsR3acE3ny3r3lSt9rw1v"]]},{"id":"13utC5-fY7VKOmLtFWP5e6PS-AUWWhxlv","n":"Neem 50ml 168pc","i":"Neem","t":"C","s":"50ml","p":0,"im":[["Neem - Carton Sticker - Neem 50ml 168pc.png","1xpKWAoiAGF2cmPW-k7YzNqenIl_Ud7Op"]]},{"id":"1z3gng0hjz-kIR31JYExaSOrdJUXqwJyM","n":"Neem 100ml 72pc","i":"Neem","t":"C","s":"100ml","p":0,"im":[["Neem - Carton Sticker - Neem 100ml 72pc.png","1RbeQVYm_lfG238fzmCJ4knYlJnkG9jvI"]]},{"id":"1_YORc4Z1JErKOU32CrlE3KoVgLNNlT-T","n":"Olive 25ml","i":"Olive","t":"L","s":"25ml","p":40,"im":[["Olive - Olive 25ml.png","1DY9fwsF9x2nZ8-CxHf1Idah9d9LRzJmS"]]},{"id":"1W6enJR6u1gxLAYdW9fhiKOgXsqq0ZZ97","n":"Olive 50ml","i":"Olive","t":"L","s":"50ml","p":33,"im":[["Olive - Olive 50ml.png","1oFnsV2Vcp8EFWZk9wtqcm5U1n6rx-un9"]]},{"id":"1EHBPz8Nk3xW06Pzg24WZxBdd3bMg9hA-","n":"Zeytin 50ml","i":"Olive","t":"L","s":"50ml","p":33,"im":[["Olive - Zeytin 50ml.png","1yDdcQU6R-qmhqh3dXH89mXqv7EEiAOQ4"]]},{"id":"1LHrgFdb33VmwnF3NvfFWP_k_IsHde52q","n":"Olive 100ml","i":"Olive","t":"L","s":"100ml","p":16,"im":[["Olive - Olive 100ml.png","12P1jA4TGJ6T1er-nNsbGvXFW5p1W8-SW"]]},{"id":"1MAc30t81Qbs1sUnN7HYIR9CkJHIjY2ov","n":"Zeytin 100ml","i":"Olive","t":"L","s":"100ml","p":16,"im":[["Olive - Zeytin 100ml.png","1cqeAO9SPZFNLRwnUH_16ThlwsX-qpCtA"]]},{"id":"1Ajajc3IzUKNPWvhVwhABraoy_KlJwKmx","n":"Olive 200ml","i":"Olive","t":"L","s":"200ml","p":12,"im":[["Olive - Olive 200ml.png","11cbMlFSCThfFcf1cB4LiHTjhZ6mWHyPq"]]},{"id":"1PpMVEJrqQVq-yv4UMPC9J7_N5nGwZjh5","n":"Shifaal 250ml","i":"Olive","t":"L","s":"250ml","p":0,"im":[["Olive - Shifaal 250ml.png","1t_a7R3Spzat-MU8gkfxPEGuGaxPTR-mz"]]},{"id":"1j__gdYbHzm1aPkIaIxhH4i8XS5gQydzD","n":"Olive 440ml","i":"Olive","t":"L","s":"440ml","p":8,"im":[["Olive - Olive 440ml.png","1yeDHPbjBtTfGdi0Iv2p-n3D6TvUwBzuk"]]},{"id":"16welFPYeDSac-f6ipTw-sOvoWU4p3O7W","n":"Mariyam 500ml","i":"Olive","t":"L","s":"500ml","p":0,"im":[["Olive - Mariyam 500ml.png","1BmunK8Br7OKezUL-5Pz6OcDLsLoM-zrO"]]},{"id":"1-hSngMREMXClyPX9cBnIcuII--7LG8ML","n":"Shifaal Olivaal 500ml","i":"Olive","t":"L","s":"500ml","p":0,"im":[["Olive - Shifaal Olivaal 500ml.png","13V2FwTcVRvyAcZdfF3dej7j1ULX0TiM9"]]},{"id":"1fTh8Yyfi-6EkKVCOWQlg9EQ2t29P2mPB","n":"Shifaal Olivaal 1L","i":"Olive","t":"L","s":"1L","p":0,"im":[["Olive - Shifaal Olivaal 1L (page 1).png","11NAsFZVzgHMSn3m_YBCCJS4mIYnH7GN1"],["Olive - Shifaal Olivaal 1L (page 2).png","1aOPlNfQ2vPtAFC_Giqr5-7wn0B9txtTS"],["Olive - Shifaal Olivaal 1L (page 3).png","1wK7vIMRKpsmPbJXCGMAc8GojCFIdPllu"],["Olive - Shifaal Olivaal 1L (page 4).png","1hroBWFdLi6tYO60ItvPpwVfGAi5YS9dn"]]},{"id":"1DdSUnibbFzfbXNJwKUUrKRDF4OF04fHH","n":"Zeytin 1L Long","i":"Olive","t":"L","s":"1L","p":0,"im":[["Olive - Zeytin 1L Long (page 1).png","1v1754m4EuSpJduLTuvD6LwUG8S9Lxnd3"],["Olive - Zeytin 1L Long (page 2).png","1Ktbag7yHZdV0dS7GnU7WTDwNl5HVQVVv"],["Olive - Zeytin 1L Long (page 3).png","104FPOCiKH6U7Vs8PxMguOcj6OVXcmM8t"],["Olive - Zeytin 1L Long (page 4).png","1Dq4p8Tsr5F34ZcPbPEFCtkJ4Ej7_xZWr"]]},{"id":"1K7eZgHdm-6cUXvm1MFHer3MR2ebTWfNq","n":"Zeytin EV 1L Long","i":"Olive","t":"L","s":"1L","p":0,"im":[["Olive - Zeytin EV 1L Long (page 1).png","1fxESf16d5dKCKPmuvkiWmHTP1uYhO8dN"],["Olive - Zeytin EV 1L Long (page 2).png","1AXBXu-8kNmMKL-KgqNkz9pEaded7lqLW"],["Olive - Zeytin EV 1L Long (page 3).png","1FGQRrnZ7EShkjntMzk_4rXxSJqDHt4yG"],["Olive - Zeytin EV 1L Long (page 4).png","1AVovSb6NI5O-6NEjKZUM1jJv287qyy8V"]]},{"id":"1nqiNyQYfnlg97FgmJ94UyRzT40DInz57","n":"Shifaal Olivaal 5L","i":"Olive","t":"L","s":"5L","p":0,"im":[["Olive - Shifaal Olivaal 5L.png","1b8trM7XVNCNmLhMg2f8tX8OQnNehT5LM"]]},{"id":"1D1dUk4IlKfZfLaGVxcF7F9Ltsr6lkvyQ","n":"Oliva 25ml 216pc","i":"Olive","t":"C","s":"25ml","p":0,"im":[["Olive - Carton Sticker - Oliva 25ml 216pc.png","12fMgLUI5lP0J_tICV2eWjidU_IZ8zrlB"]]},{"id":"1vzqx00UbKjy4ZIeO_IP9XGlJg0u9fMcE","n":"Oliva 50ml 168pc","i":"Olive","t":"C","s":"50ml","p":0,"im":[["Olive - Carton Sticker - Oliva 50ml 168pc.png","1oJDfzC-Ht5p1c6R9Beitlv8rmc5Dru5L"]]},{"id":"1LDZt54OM8UeIa-jHqiV4jTEOvnu7tgrU","n":"Zeytin 50ml 168pc","i":"Olive","t":"C","s":"50ml","p":0,"im":[["Olive - Carton Sticker - Zeytin 50ml 168pc.png","1_hmPfqmYbQm-5XZWbvs-PYB8mJFLcLey"]]},{"id":"19o-66RRs3-hTYR_QEg67YrJFv4CL-F73","n":"Olife EV 100ml 72pc","i":"Olive","t":"C","s":"100ml","p":0,"im":[["Olive - Carton Sticker - Olife EV 100ml 72pc.png","1xSz-mOFxh2iL_jz_8I4l_IOJgasqfloV"]]},{"id":"1r14mvwQDnJjiP5eoF5vdQ2niwU1m5oBL","n":"Olife Gold 100ml 72pc","i":"Olive","t":"C","s":"100ml","p":0,"im":[["Olive - Carton Sticker - Olife Gold 100ml 72pc.png","1mmv1XBGbwuA6-gpGXZwqxWWSz3gUxX_K"]]},{"id":"14MquX4-VIORYPrsnqmGZOleoAPD2ZMUd","n":"Oliva 100ml 72pc","i":"Olive","t":"C","s":"100ml","p":0,"im":[["Olive - Carton Sticker - Oliva 100ml 72pc.png","1YvYua_cyT0QyAKYhK8PW0b5RZdjZV4Ux"]]},{"id":"1uIAvw6CT2nZzlJ9Twa4bbQTf-mwOAQRi","n":"Zeytin 100ml 72pc","i":"Olive","t":"C","s":"100ml","p":0,"im":[["Olive - Carton Sticker - Zeytin 100ml 72pc.png","1p_FhY-85NruKTaeF4jUvKiAxiwUiM7b-"]]},{"id":"1ZePPJ8ErAM1ZBdQV0P6z-N7JGEQ0TCkp","n":"Zeytin EV 100ml 72pc","i":"Olive","t":"C","s":"100ml","p":0,"im":[["Olive - Carton Sticker - Zeytin EV 100ml 72pc.png","1gZmxKh9ihIDaKf5yroychRYOvixd1ucD"]]},{"id":"1qT8_OsKA4BaFe7_irQFVC7zyAZ58p_yQ","n":"Olife EV 200ml 48pc","i":"Olive","t":"C","s":"200ml","p":0,"im":[["Olive - Carton Sticker - Olife EV 200ml 48pc.png","1FrVhlR6KdjYp8UJ67iCkaTyVVv7mTtoM"]]},{"id":"1hO6dj1IEFDNgh6kd-w687hmsSX1IU2pw","n":"Olife Gold 200ml 48pc","i":"Olive","t":"C","s":"200ml","p":0,"im":[["Olive - Carton Sticker - Olife Gold 200ml 48pc.png","1I0oSQVhyWcC5kSbVZIkbb7vaUUb9nTPU"]]},{"id":"17dgpZkX3AniUxZ77RWsOUZZ9Yyxn3U5L","n":"Olio Classico 200ml 48pc","i":"Olive","t":"C","s":"200ml","p":0,"im":[["Olive - Carton Sticker - Olio Classico 200ml 48pc.png","1MV1Fxc3XWXRO3v83gUgBkN6kzaz5Hi9F"]]},{"id":"168kMAgYpKvfs4tEBAVqLNLOZDyQnvUf-","n":"Oliva 200ml 25pc","i":"Olive","t":"C","s":"200ml","p":0,"im":[["Olive - Carton Sticker - Oliva 200ml 25pc.png","1EiH_TUvL_rKcrWEGrVAvY9MVxv5TGBlN"]]},{"id":"1K_JXTR5HPOwhvgup_ROTYN-sRDnBSzym","n":"Zeytin 200ml 48pc","i":"Olive","t":"C","s":"200ml","p":0,"im":[["Olive - Carton Sticker - Zeytin 200ml 48pc.png","1yE748FbDCOiDTrok8Svs8EYi6pkgSXfd"]]},{"id":"13sX2Vekc2WNIpDILpGKknIGY-x36TNWJ","n":"Zeytin EV 200ml 48pc","i":"Olive","t":"C","s":"200ml","p":0,"im":[["Olive - Carton Sticker - Zeytin EV 200ml 48pc.png","1iIY32XyHmxWG0p_5nRdl-IBsCpZ4Ysgd"]]},{"id":"16Aj-8tKwLuilyFaoUd2LPdCdjpZywakC","n":"Oliva 440ml 20pc","i":"Olive","t":"C","s":"440ml","p":0,"im":[["Olive - Carton Sticker - Oliva 440ml 20pc.png","1sWyAHWhbTegP2glQ_U_MdvI3nLI6rk80"]]},{"id":"1X2qxZjov3a34aGj9QmuvwoUnpeLC71Ht","n":"Olife EV 500ml 24pc","i":"Olive","t":"C","s":"500ml","p":0,"im":[["Olive - Carton Sticker - Olife EV 500ml 24pc.png","1PSLl5WGs_OTlZY77PGZudgZGzq6btAZV"]]},{"id":"157oszJSThnP1qjeT3vWi2V7GODqytSQA","n":"Olife Gold 500ml 24pc","i":"Olive","t":"C","s":"500ml","p":0,"im":[["Olive - Carton Sticker - Olife Gold 500ml 24pc.png","14N6aOAJBy4YHurIZtm9TYKIQ8MG5tJ75"]]},{"id":"1koJUDNxwwxDWETl3bZPIYGObuYYsLnjb","n":"Zeytin 500ml 24pc","i":"Olive","t":"C","s":"500ml","p":0,"im":[["Olive - Carton Sticker - Zeytin 500ml 24pc.png","1nucjFPpWs-FfWRZJTv9UWFWX2X3hF0kS"]]},{"id":"1Sp0X16iZSSFqjzSYEFVl5rXIMBrxIoha","n":"Olife EV 1L 12pc","i":"Olive","t":"C","s":"1L","p":0,"im":[["Olive - Carton Sticker - Olife EV 1L 12pc.png","1wKJ70V6P4hH8iN26C57L98LfgrarrPPw"]]},{"id":"12R7n6-hvANLCP_dL-cFxCOevlovJrUA3","n":"Olife Gold 1L 12pc","i":"Olive","t":"C","s":"1L","p":0,"im":[["Olive - Carton Sticker - Olife Gold 1L 12pc.png","18ivZ2o0e8_Ek6xXjuxdrGBrfoZ8_WXSu"]]},{"id":"1PQHU-9p4ChRkMa9ohfxheZs8hOQsT94G","n":"Zeytin 1L 12pc","i":"Olive","t":"C","s":"1L","p":0,"im":[["Olive - Carton Sticker - Zeytin 1L 12pc.png","1uSaFEXhBVrB_xrZw54qgOMoskMzVZO9u"]]},{"id":"1lwb-JJQh0Sm08JJ67o5Km8lUnXWDJ8uY","n":"Zeytin EV 1L 12pc","i":"Olive","t":"C","s":"1L","p":0,"im":[["Olive - Carton Sticker - Zeytin EV 1L 12pc.png","1REvPtbTnkDVaV7VwU0MYywBw4HZTX64j"]]},{"id":"19vOUUGO3bmegBy61aeYlUcXExr6UE2RF","n":"Tarpin 25ml","i":"Tarpin","t":"L","s":"25ml","p":40,"im":[["Tarpin - Tarpin 25ml.png","1qp3CjSQc-qiJtpktkU79KpfHdeit4lgq"]]},{"id":"13_rB0xazTHYJ_Kr8SuA67ygqjSToc7MY","n":"Tarpin 50ml","i":"Tarpin","t":"L","s":"50ml","p":33,"im":[["Tarpin - Tarpin 50ml.png","12XdCcGq2t5WtyBOQp03QyDxG978wkhl8"]]},{"id":"17uxMA3CO8ipC2lCubqOgWARYTqTYQjqN","n":"Tarpin 100ml","i":"Tarpin","t":"L","s":"100ml","p":16,"im":[["Tarpin - Tarpin 100ml.png","1-N8ti92nTCkIi7jv47OU7knt2QKfNC6k"]]},{"id":"1162NOnmQeehIaY4ZWrK1pTySHCIZ4RWD","n":"Til 50ml","i":"Til","t":"L","s":"50ml","p":33,"im":[["Til - Til 50ml.png","19QoyLsPIKnzIkMrU3xYayhHPF2cDrA07"]]},{"id":"1g2R-kYkcUyL_09uE8tgHpiFIDu1GgvkA","n":"Til 100ml","i":"Til","t":"L","s":"100ml","p":16,"im":[["Til - Til 100ml.png","1o58FtjYKwbjzZuGSlkGsd-wPuQBx4Ity"]]},{"id":"1Ygq6Zpjk3O17kOCYoJp3UxBDKVsj5vrw","n":"Til 50ml 168pc","i":"Til","t":"C","s":"50ml","p":0,"im":[["Til - Carton Sticker - Til 50ml 168pc.png","1ozC1SUG2-uQGAlrCs8hsC3V43VGpC9km"]]},{"id":"1wZNhUH7gS0NmGGBDYNJ4aVTZkvN_Y0k7","n":"Til 100ml 72pc","i":"Til","t":"C","s":"100ml","p":0,"im":[["Til - Carton Sticker - Til 100ml 72pc.png","1eT5rAu14pWKXUpHMJDCab4LsQeSN70ux"]]}];
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TYPES={L:'Label',C:'Carton Sticker'};
+const BY={};CAT.forEach(i=>BY[i.id]=i);
+const st=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}};
+let CART={};try{CART=JSON.parse(st('ma_cart')||'{}');}catch(e){CART={};}
+Object.keys(CART).forEach(k=>{if(!BY[k])delete CART[k];});
+let TYPE='';
+$('who').value=st('ma_name')||'';
+$('who').addEventListener('change',()=>st('ma_name',$('who').value.trim()));
+const img=(it,k,w)=>'https://lh3.googleusercontent.com/d/'+it.im[k][1]+'=w'+w;
+const local=(it,k)=>'images/'+encodeURIComponent(it.im[k][0]);
+window.imgFail=function(el){if(!el.dataset.f){el.dataset.f=1;el.src=el.dataset.local;}};
+const items=[...new Set(CAT.map(i=>i.i))].sort();
+$('fItem').innerHTML='<option value="">Saare items ('+CAT.length+')</option>'+items.map(i=>'<option>'+esc(i)+'</option>').join('');
 function render(){
-  const q=document.getElementById('q').value.trim().toLowerCase();
-  const fi=document.getElementById('fItem').value;
-  const rows=ITEMS.filter(i=>(!fi||i.item===fi)&&(!TYPE||i.type===TYPE)&&(!q||(i.item+' '+i.name+' '+i.type).toLowerCase().includes(q)));
-  if(!rows.length){document.getElementById('list').innerHTML='<div class="spin">Kuch nahi mila.</div>';return;}
-  let html='',grp='';
+  const q=$('q').value.trim().toLowerCase(),fi=$('fItem').value;
+  const rows=CAT.filter(i=>(!fi||i.i===fi)&&(!TYPE||i.t===TYPE)&&(!q||(i.i+' '+i.n+' '+TYPES[i.t]).toLowerCase().includes(q)));
+  if(!rows.length){$('list').innerHTML='<div class="empty">Kuch nahi mila.</div>';return;}
+  let h='',g='';
   rows.forEach(i=>{
-    const g=i.item+' — '+(i.type==='Label'?'Labels':'Carton Stickers');
-    if(g!==grp){ if(grp) html+='</div>'; html+='<h2 class="grp">'+esc(g)+'</h2><div class="grid">'; grp=g; }
-    const c=CART[i.id]||{};
-    const img=i.imgs.length?'<img loading="lazy" src="'+(i.thumb||thumb(i.imgs[0]))+'" alt="">'+(i.imgs.length>1?'<span class="pg">'+i.imgs.length+' pages</span>':''):'<span class="noimg">Photo nahi hai</span>';
-    html+='<div class="card'+(c.sheets?' sel':'')+'" id="c_'+i.id+'">'+
-      '<div class="thumb" onclick="zoom(\''+i.id+'\')">'+img+'</div>'+
-      '<div class="info"><div class="nm">'+esc(i.name)+'</div><div class="meta">'+
-      '<span class="tag'+(i.type==='Label'?'':' cs')+'">'+esc(i.type)+'</span>'+
-      (i.perSheet?'1 sheet = '+i.perSheet+' pcs':'Sheets mein order')+'</div></div>'+
-      '<div class="qty">'+
-      (i.perSheet?'<label>Pieces<input type="number" min="0" inputmode="numeric" value="'+(c.sheets?c.sheets*i.perSheet:'')+'" placeholder="0" onchange="setPcs(\''+i.id+'\',this.value)"></label>':'')+
-      '<label>Sheets<input type="number" min="0" inputmode="numeric" id="s_'+i.id+'" value="'+(c.sheets||'')+'" placeholder="0" onchange="setSheets(\''+i.id+'\',this.value)"></label>'+
-      '</div></div>';
+    const gg=i.i+' — '+(i.t==='L'?'Labels':'Carton Stickers');
+    if(gg!==g){if(g)h+='</div>';h+='<h2 class="grp">'+esc(gg)+'</h2><div class="grid">';g=gg;}
+    const c=CART[i.id]||0;
+    h+='<div class="card'+(c?' sel':'')+'" id="c_'+i.id+'">'+
+      '<div class="thumb" data-z="'+i.id+'"><img loading="lazy" decoding="async" src="'+img(i,0,320)+'" data-local="'+local(i,0)+'" onerror="imgFail(this)" alt="">'+(i.im.length>1?'<span class="pg">'+i.im.length+' pages</span>':'')+'</div>'+
+      '<div class="info"><div class="nm">'+esc(i.n)+'</div><div class="meta"><span class="tag'+(i.t==='L'?'':' cs')+'">'+TYPES[i.t]+'</span>'+(i.p?'1 sheet = '+i.p+' pcs':'Sheets')+'</div></div>'+
+      '<div class="qty">'+(i.p?'<label>Pieces<input type="number" min="0" inputmode="numeric" data-pcs="'+i.id+'" value="'+(c?c*i.p:'')+'" placeholder="0"></label>':'')+
+      '<label>Sheets<input type="number" min="0" inputmode="numeric" data-sh="'+i.id+'" value="'+(c||'')+'" placeholder="0"></label></div></div>';
   });
-  html+='</div>';
-  document.getElementById('list').innerHTML=html;
+  $('list').innerHTML=h+'</div>';
 }
-
-function byId(id){return ITEMS.find(i=>i.id===id);}
-function setSheets(id,v){
-  const n=Math.max(0,Math.round(Number(v)||0));
-  if(n) CART[id]={sheets:n}; else delete CART[id];
-  const it=byId(id), card=document.getElementById('c_'+id);
-  if(card){ card.classList.toggle('sel',!!n);
-    const inputs=card.querySelectorAll('input');
-    if(it.perSheet){ inputs[0].value=n?n*it.perSheet:''; inputs[1].value=n||''; } else inputs[0].value=n||'';
-  }
-  updateSum();
+function setSheets(id,n){
+  n=Math.max(0,Math.round(Number(n)||0));
+  if(n)CART[id]=n;else delete CART[id];
+  st('ma_cart',JSON.stringify(CART));
+  const it=BY[id],card=$('c_'+id);
+  if(card){card.classList.toggle('sel',!!n);
+    const s=card.querySelector('[data-sh]'),p=card.querySelector('[data-pcs]');
+    if(s)s.value=n||'';if(p)p.value=n?n*it.p:'';}
+  sum();
 }
-function setPcs(id,v){
-  const it=byId(id), p=Math.max(0,Number(v)||0);
-  setSheets(id, p?Math.ceil(p/it.perSheet):0);
+function sum(){
+  const ids=Object.keys(CART),t=ids.reduce((a,k)=>a+CART[k],0);
+  $('sum').innerHTML=ids.length?'<b>'+ids.length+'</b> files · <b>'+t+'</b> sheets':'Koi item nahi chuna';
+  $('go').disabled=!ids.length;
 }
-function updateSum(){
-  const ids=Object.keys(CART), sheets=ids.reduce((a,k)=>a+CART[k].sheets,0);
-  document.getElementById('sum').innerHTML=ids.length?'<b>'+ids.length+'</b> files · <b>'+sheets+'</b> sheets':'Koi item nahi chuna';
-  document.getElementById('goBtn').disabled=!ids.length;
-}
-function clearCart(){CART={};render();updateSum();}
-
-function zoom(id){
-  const it=byId(id); if(!it.imgs.length) return;
-  document.getElementById('imgBox').innerHTML='<h3 style="margin:4px 0 10px">'+esc(it.name)+'</h3>'+
-    it.imgs.map(g=>'<img src="'+thumb(g,1600)+'">').join('')+
-    '<a href="https://drive.google.com/file/d/'+it.id+'/view" target="_blank">CDR file Drive mein kholein</a>';
-  document.getElementById('mImg').classList.add('on');
-}
-
-function review(){
-  const ids=Object.keys(CART); if(!ids.length) return;
-  let total=0;
-  const rows=ids.map((id,n)=>{const it=byId(id), s=CART[id].sheets; total+=s;
-    return '<tr><td>'+(n+1)+'</td><td>'+esc(it.name)+'</td><td>'+esc(it.type)+'</td><td><b>'+s+'</b></td><td>'+(it.perSheet?s*it.perSheet:'—')+'</td></tr>';}).join('');
-  document.getElementById('reviewBox').innerHTML='<h3>Order check kar lijiye</h3>'+
-    '<table><tr><th>#</th><th>File</th><th>Type</th><th>Sheets</th><th>Pcs</th></tr>'+rows+
-    '<tr><td></td><td colspan="2"><b>Total</b></td><td><b>'+total+'</b></td><td></td></tr></table>'+
-    '<textarea id="note" placeholder="Note printer ke liye (optional) – jaise delivery date, paper type…"></textarea>'+
-    '<div class="row"><button class="btn ghost" onclick="closeReview()">Wapas</button>'+
-    '<button class="btn" id="sendBtn" onclick="send()">Order Save karke WhatsApp kholein</button></div>';
-  document.getElementById('mReview').classList.add('on');
-}
-function closeReview(){document.getElementById('mReview').classList.remove('on');}
-
+$('list').addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.sh)setSheets(t.dataset.sh,t.value);
+  if(t.dataset.pcs){const it=BY[t.dataset.pcs],p=Number(t.value)||0;setSheets(it.id,p?Math.ceil(p/it.p):0);}
+});
+$('list').addEventListener('click',e=>{
+  const z=e.target.closest('[data-z]');if(!z)return;
+  const it=BY[z.dataset.z];
+  $('imgBox').innerHTML='<h3 style="margin:4px 0 10px">'+esc(it.n)+'</h3>'+it.im.map((x,k)=>'<img src="'+img(it,k,1600)+'" data-local="'+local(it,k)+'" onerror="imgFail(this)" alt="">').join('')+
+    '<p><a href="https://drive.google.com/file/d/'+it.id+'/view" target="_blank" rel="noopener">CDR file Drive mein kholein</a></p><button class="btn ghost" data-close="mImg">Band karein</button>';
+  $('mImg').classList.add('on');
+});
+document.addEventListener('click',e=>{
+  const c=e.target.closest('[data-close]');if(c)$(c.dataset.close).classList.remove('on');
+  if(e.target.classList.contains('modal'))e.target.classList.remove('on');
+});
+$('q').addEventListener('input',render);
+$('fItem').addEventListener('change',render);
+document.querySelectorAll('#fType button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#fType button').forEach(x=>x.classList.remove('on'));b.classList.add('on');TYPE=b.dataset.v;render();
+}));
+$('clr').addEventListener('click',()=>{CART={};st('ma_cart','{}');render();sum();});
+function orderNo(){const d=new Date(),p=n=>String(n).padStart(2,'0');return 'LO-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes());}
+$('go').addEventListener('click',()=>{
+  const ids=Object.keys(CART);let t=0;
+  const rows=ids.map((id,n)=>{const it=BY[id],s=CART[id];t+=s;return '<tr><td>'+(n+1)+'</td><td>'+esc(it.n)+'</td><td>'+TYPES[it.t]+'</td><td><b>'+s+'</b></td><td>'+(it.p?s*it.p:'—')+'</td></tr>';}).join('');
+  $('rev').innerHTML='<h3>Order check kar lijiye</h3><table><tr><th>#</th><th>File</th><th>Type</th><th>Sheets</th><th>Pcs</th></tr>'+rows+
+    '<tr><td></td><td colspan="2"><b>Total</b></td><td><b>'+t+'</b></td><td></td></tr></table>'+
+    '<textarea id="note" placeholder="Note printer ke liye (optional) – delivery date, paper type…"></textarea><div id="msgErr" class="err"></div>'+
+    '<div class="row"><button class="btn ghost" data-close="mRev">Wapas</button><button class="btn" id="send">WhatsApp message banao</button></div>';
+  $('mRev').classList.add('on');
+  $('send').addEventListener('click',send);
+});
 function send(){
-  const nm=document.getElementById('who').value.trim();
-  if(!nm){alertBox('Upar "Aapka naam" mein apna naam likhiye.');document.getElementById('who').focus();return;}
-  saveName();
-  const b=document.getElementById('sendBtn'); b.disabled=true; b.textContent='Save ho raha hai…';
-  const lines=Object.keys(CART).map(id=>({id:id,sheets:CART[id].sheets}));
-  google.script.run.withSuccessHandler(r=>{
-    CART={}; render(); updateSum();
-    document.getElementById('reviewBox').innerHTML='<div class="ok"><b>Order '+esc(r.orderNo)+' save ho gaya.</b><br>Ab WhatsApp par printer ko bhejiye'+(PRINTER_SET?'':' (WhatsApp mein printer ka contact chunein)')+'.</div>'+
-      '<p style="text-align:center"><a class="wa" href="'+r.whatsappUrl+'" target="_blank">WhatsApp par bhejein</a></p>'+
-      '<details><summary class="muted">Message dekhein</summary><pre style="white-space:pre-wrap;font-size:12px">'+esc(r.message)+'</pre></details>'+
-      '<div class="row"><button class="btn ghost" onclick="closeReview()">Band karein</button></div>';
-  }).withFailureHandler(e=>{
-    b.disabled=false; b.textContent='Order Save karke WhatsApp kholein';
-    alertBox('Order save nahi hua: '+e.message);
-  }).submitOrder(lines, (document.getElementById('note')||{}).value||'', nm, PIN);
+  const nm=$('who').value.trim();
+  if(!nm){$('msgErr').textContent='Upar "Aapka naam" mein apna naam likhiye.';$('who').focus();return;}
+  st('ma_name',nm);
+  const no=orderNo(),d=new Date(),note=$('note').value.trim();
+  let t=0;
+  const lines=Object.keys(CART).map((id,n)=>{const it=BY[id],s=CART[id];t+=s;
+    return (n+1)+'. *'+it.n+'* ('+TYPES[it.t]+') – *'+s+' sheets*'+(it.p?' ('+s*it.p+' pcs)':'')+'\n   https://drive.google.com/file/d/'+it.id+'/view';});
+  const msg='*MA Products – Label Print Order*\nOrder: *'+no+'*\nBy: '+nm+'\nDate: '+d.toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})+'\n\n'+lines.join('\n')+'\n\nTotal: '+lines.length+' files, '+t+' sheets'+(note?'\nNote: '+note:'');
+  const url='https://wa.me/'+PRINTER_WHATSAPP+'?text='+encodeURIComponent(msg);
+  $('rev').innerHTML='<h3>Order '+esc(no)+' taiyaar hai</h3><p class="muted">Neeche button dabaiye, WhatsApp khulega'+(PRINTER_WHATSAPP?'':' – printer ka contact chuniye')+' aur Send kariye.</p>'+
+    '<p style="text-align:center"><a class="wa" id="waBtn" href="'+url+'" target="_blank" rel="noopener">WhatsApp par bhejein</a></p>'+
+    '<details><summary class="muted">Message dekhein</summary><pre style="white-space:pre-wrap;font-size:12px">'+esc(msg)+'</pre></details>'+
+    '<div class="row"><button class="btn ghost" data-close="mRev">Band karein</button></div>';
+  $('waBtn').addEventListener('click',()=>{CART={};st('ma_cart','{}');render();sum();});
 }
-function alertBox(m){const d=document.createElement('div');d.className='err';d.textContent=m;document.getElementById('reviewBox').appendChild(d);}
-
-function showTab(t){
-  document.getElementById('pNew').style.display=t==='new'?'':'none';
-  document.getElementById('pHist').style.display=t==='hist'?'':'none';
-  document.getElementById('tNew').classList.toggle('on',t==='new');
-  document.getElementById('tHist').classList.toggle('on',t==='hist');
-  if(t==='hist') loadHist();
+render();sum();
 }
-function loadHist(){
-  const h=document.getElementById('hist'); h.innerHTML='<div class="spin">Load ho raha hai…</div>';
-  google.script.run.withSuccessHandler(list=>{
-    if(!list.length){h.innerHTML='<div class="spin">Abhi koi order nahi hai.</div>';return;}
-    h.innerHTML=list.map(o=>{
-      const tot=o.lines.reduce((a,l)=>a+Number(l.sheets||0),0);
-      return '<div class="ord"><div class="hd"><b>'+esc(o.orderNo)+'</b><span class="muted">'+esc(o.date)+' · '+esc(o.by)+'</span>'+
-        '<span style="margin-left:auto" class="st-'+esc(o.status)+'">●</span>'+
-        '<select onchange="setStatus(\''+esc(o.orderNo)+'\',this)">'+STATUSES.map(s=>'<option'+(s===o.status?' selected':'')+'>'+s+'</option>').join('')+'</select></div>'+
-        '<table style="margin-top:8px"><tr><th>File</th><th>Type</th><th>Sheets</th><th>Pcs</th></tr>'+
-        o.lines.map(l=>'<tr><td><a href="'+esc(l.link)+'" target="_blank">'+esc(l.name)+'</a></td><td>'+esc(l.type)+'</td><td>'+esc(l.sheets)+'</td><td>'+esc(l.pcs||'—')+'</td></tr>').join('')+
-        '<tr><td colspan="2"><b>Total</b></td><td><b>'+tot+'</b></td><td></td></tr></table>'+
-        (o.note?'<div class="muted" style="margin-top:6px">Note: '+esc(o.note)+'</div>':'')+'</div>';
-    }).join('');
-  }).withFailureHandler(e=>{h.innerHTML='<div class="err">Error: '+esc(e.message)+'</div>';}).getOrders(PIN);
-}
-function setStatus(no,sel){
-  sel.disabled=true;
-  google.script.run.withSuccessHandler(()=>{sel.disabled=false;}).withFailureHandler(e=>{sel.disabled=false;alert(e.message);}).updateStatus(no,sel.value,PIN);
-}
-
-load(false);
 </script>
 </body>
 </html>

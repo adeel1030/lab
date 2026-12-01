@@ -83,6 +83,7 @@
       <button class="on" data-v="">Sab</button><button data-v="Label">Labels</button><button data-v="Carton Sticker">Carton Sticker</button>
     </div>
     <button class="btn ghost" onclick="load(true)" title="Drive se nayi files laayein">↻ Refresh</button>
+    <span id="upd" class="muted" style="align-self:center"></span>
   </div>
   <main id="list"><div class="spin">Files load ho rahi hain…</div></main>
   <div class="cart">
@@ -115,18 +116,46 @@ document.querySelectorAll('#fType button').forEach(b=>b.onclick=()=>{
   b.classList.add('on'); TYPE=b.dataset.v; render();
 });
 
+function applyCatalog(d){
+  ITEMS=d.items; PRINTER_SET=d.printerSet;
+  const items=[...new Set(ITEMS.map(i=>i.item))].sort();
+  const sel=document.getElementById('fItem'), cur=sel.value;
+  sel.innerHTML='<option value="">Saare items ('+ITEMS.length+' files)</option>'+items.map(i=>'<option'+(i===cur?' selected':'')+'>'+esc(i)+'</option>').join('');
+  Object.keys(CART).forEach(id=>{if(!byId(id)) delete CART[id];});
+  render(); updateSum();
+  const u=new Date(d.updated);
+  document.getElementById('upd').textContent='Files updated: '+u.toLocaleDateString('en-IN',{day:'2-digit',month:'short'})+' '+u.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+}
+// Phone mein IndexedDB mein save (badi photos ke liye localStorage chhota padta hai)
+function idb(){return new Promise((res,rej)=>{try{const r=indexedDB.open('ma_labels',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);}catch(e){rej(e);}});}
+function idbGet(k){return idb().then(db=>new Promise(res=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null);})).catch(()=>null);}
+function idbSet(k,v){return idb().then(db=>new Promise(res=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res(true);t.onerror=()=>res(false);})).catch(()=>false);}
+function saveCatalog(json){ idbSet('cat', json); }
+function loadErr(e){
+  if(/PIN/.test(e.message)) store('ma_pin','');
+  if(!ITEMS.length) document.getElementById('list').innerHTML='<div class="err">Error: '+esc(e.message)+' (page reload karein)</div>';
+}
+function fetchCatalog(){
+  google.script.run.withSuccessHandler(json=>{ saveCatalog(json); applyCatalog(JSON.parse(json)); })
+    .withFailureHandler(loadErr).getCatalog(PIN);
+}
+// Pehle phone mein save list turant dikhao, phir chupchap check karo ki naya update hai ya nahi
 function load(force){
-  document.getElementById('list').innerHTML='<div class="spin">Files load ho rahi hain…</div>';
-  google.script.run.withSuccessHandler(d=>{
-    ITEMS=d.items; PRINTER_SET=d.printerSet;
-    const items=[...new Set(ITEMS.map(i=>i.item))].sort();
-    const sel=document.getElementById('fItem'), cur=sel.value;
-    sel.innerHTML='<option value="">Saare items ('+ITEMS.length+' files)</option>'+items.map(i=>'<option'+(i===cur?' selected':'')+'>'+esc(i)+'</option>').join('');
-    render();
-  }).withFailureHandler(e=>{
-    if(/PIN/.test(e.message)) store('ma_pin','');
-    document.getElementById('list').innerHTML='<div class="err">Error: '+esc(e.message)+' (page reload karein)</div>';
-  }).getCatalog(!!force, PIN);
+  if(force){
+    document.getElementById('upd').textContent='Drive se nayi files check ho rahi hain…';
+    google.script.run.withSuccessHandler(json=>{ saveCatalog(json); applyCatalog(JSON.parse(json)); })
+      .withFailureHandler(loadErr).refreshCatalog(PIN);
+    return;
+  }
+  idbGet('cat').then(s=>{
+    let cached=null;
+    try{ if(s) cached=JSON.parse(s); }catch(e){}
+    if(cached&&cached.items) applyCatalog(cached);
+    else document.getElementById('list').innerHTML='<div class="spin">Pehli baar files load ho rahi hain… (agli baar turant khulega)</div>';
+    google.script.run.withSuccessHandler(v=>{
+      if(!cached||!v||cached.version!==v) fetchCatalog();
+    }).withFailureHandler(loadErr).getVersion(PIN);
+  });
 }
 
 function render(){
@@ -139,7 +168,7 @@ function render(){
     const g=i.item+' — '+(i.type==='Label'?'Labels':'Carton Stickers');
     if(g!==grp){ if(grp) html+='</div>'; html+='<h2 class="grp">'+esc(g)+'</h2><div class="grid">'; grp=g; }
     const c=CART[i.id]||{};
-    const img=i.imgs.length?'<img loading="lazy" src="'+thumb(i.imgs[0])+'" alt="">'+(i.imgs.length>1?'<span class="pg">'+i.imgs.length+' pages</span>':''):'<span class="noimg">Photo nahi hai</span>';
+    const img=i.imgs.length?'<img loading="lazy" src="'+(i.thumb||thumb(i.imgs[0]))+'" alt="">'+(i.imgs.length>1?'<span class="pg">'+i.imgs.length+' pages</span>':''):'<span class="noimg">Photo nahi hai</span>';
     html+='<div class="card'+(c.sheets?' sel':'')+'" id="c_'+i.id+'">'+
       '<div class="thumb" onclick="zoom(\''+i.id+'\')">'+img+'</div>'+
       '<div class="info"><div class="nm">'+esc(i.name)+'</div><div class="meta">'+
